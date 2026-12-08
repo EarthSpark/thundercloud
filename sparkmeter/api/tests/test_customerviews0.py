@@ -46,6 +46,14 @@ class CustomerListTest(APIView0TestCaseBase):
         response = self.get(self.path)
         self.verify_response(response)
 
+    def test_list_streams_bytes(self):
+        # The test client encodes str chunks itself, so check the raw WSGI iterable (issue #53).
+        MeterFactory(customer__name="Customer #1")
+        self.session.commit()
+        response = self.get(self.path)
+        chunks = list(response.response)
+        assert chunks and all(isinstance(chunk, bytes) for chunk in chunks), chunks
+
     def test_error_unknown_parameter(self):
         response = self.get(self.path + "?unknown-parameter")
         self.verify_response(response)
