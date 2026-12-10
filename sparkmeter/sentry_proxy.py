@@ -57,7 +57,7 @@ class SentryProxy(object):
 
         message = kwargs.pop("message", None)
         tags = kwargs.pop("tags", None) or {}
-        with sentry_sdk.push_scope() as scope:
+        with sentry_sdk.new_scope() as scope:
             for k, v in tags.items():
                 scope.set_tag(k, v)
             if message is not None:
@@ -76,7 +76,7 @@ class SentryProxy(object):
         if message is None and args:
             message = args[0]
         tags = kwargs.pop("tags", None) or {}
-        with sentry_sdk.push_scope() as scope:
+        with sentry_sdk.new_scope() as scope:
             for k, v in tags.items():
                 scope.set_tag(k, v)
             sentry_sdk.capture_message(message or "")
