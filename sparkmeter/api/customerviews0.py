@@ -554,13 +554,15 @@ def iter_customers(meters, reading_details):
     :params reading_details: `True` if reading details should be included, `False` otherwise.
     :returns: A generator customers
     """
+    # Chunks must be bytes: direct_passthrough skips Werkzeug's encoding, and ASGI servers reject str.
     has_customers = False
-    yield '{"customers":['
+    yield b'{"customers":['
     for meter_view in meters:
         prefix = ",\n" if has_customers else "\n"
-        yield prefix + json_dumps(_format_customer(meter_view, fetch_latest_reading=reading_details))
+        customer = json_dumps(_format_customer(meter_view, fetch_latest_reading=reading_details))
+        yield (prefix + customer).encode()
         has_customers = True
-    yield '\n], "error": null, "status": "success"}'
+    yield b'\n], "error": null, "status": "success"}'
 
 
 @api.route("/customers/<uuid:customer_id>")
